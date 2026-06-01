@@ -1,0 +1,1384 @@
+import React, { useState, useEffect } from 'react';
+
+// Banco de dados de questões extraídas fielmente dos PDFs anexados
+const QUESTIONS_DATABASE = [
+  // --- PDF 0: TEORIA DOS FATOS JURÍDICOS & REPRESENTAÇÃO ---
+  {
+    id: 1,
+    topicId: 1,
+    topicName: "Fatos Jurídicos & Representação",
+    source: "PDF Exercício 1",
+    question: "Proposições:\n\n1- Os fatos jurídicos \"lato sensu\" não dependem da vontade humana.\n2- O ato ilícito gera a produção de direitos e deveres para ambas as partes que participaram da relação jurídica.\n3- O ato jurídico em sentido estrito é ato de vontade manifestada, cujos efeitos estão pré-fixados pela norma jurídica.\n4- Os fatos humanos abrangem os atos lícitos e os atos ilícitos.",
+    options: [
+      "Todas as proposições são verdadeiras.",
+      "Apenas a proposição de número 3 é verdadeira.",
+      "Apenas as proposições de número 1, 3 e 4 são verdadeiras.",
+      "Apenas as proposições de números 3 e 4 são verdadeiras.",
+      "Todas as proposições são falsas."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "A proposição 1 está incorreta porque os fatos jurídicos em sentido amplo (lato sensu) englobam também as condutas humanas voluntárias. A proposição 2 está incorreta porque o ato ilícito é ato involuntário cujos efeitos (dever de indenizar) são puramente sancionatórios, não criando uma relação jurídica recíproca de direitos e deveres equilibrados para ambos. As proposições 3 e 4 estão corretas (CC, art. 185 e doutrina)."
+  },
+  {
+    id: 2,
+    topicId: 1,
+    topicName: "Fatos Jurídicos & Representação",
+    source: "PDF Exercício 2",
+    question: "Quanto ao negócio jurídico, assinale a alternativa correta:",
+    options: [
+      "O negócio jurídico é uma declaração destinada à produção de efeitos impostos pela lei.",
+      "O negócio jurídico é imposto pela lei e destina-se à produção de efeitos desejados pelas partes.",
+      "O negócio jurídico é uma declaração da vontade destinada à produção de efeitos desejados pelas partes.",
+      "O negócio jurídico é fato jurídico em sentido estrito.",
+      "O negócio jurídico pode não depender da vontade."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "O negócio jurídico baseia-se fundamentalmente na autonomia privada. Trata-se de uma declaração de vontade direcionada a criar, modificar ou extinguir efeitos jurídicos livremente acordados e desejados pelas partes intervenientes."
+  },
+  {
+    id: 3,
+    topicId: 1,
+    topicName: "Fatos Jurídicos & Representação",
+    source: "PDF Exercício 5",
+    question: "A morte, o reconhecimento de um filho e o testamento são respectivamente:",
+    options: [
+      "Ato meramente jurídico, negócio jurídico e fato jurídico em sentido estrito extraordinário.",
+      "Fato jurídico em sentido estrito extraordinário, ato jurídico em sentido estrito e negócio jurídico.",
+      "Fato jurídico em sentido estrito extraordinário, negócio jurídico e ato meramente jurídico.",
+      "Fato jurídico em sentido estrito ordinário, ato meramente lícito e negócio jurídico.",
+      "Ato lícito e contratos."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "A morte é um fato natural ordinário (esperado biologicamente); o reconhecimento de filho é um ato jurídico em sentido estrito (ato meramente lícito/não negocial), cujos efeitos jurídicos já estão fixados por lei; e o testamento é um negócio jurídico unilateral, pois confere autonomia à vontade de dispor de bens e interesses após a morte."
+  },
+  {
+    id: 4,
+    topicId: 1,
+    topicName: "Fatos Jurídicos & Representação",
+    source: "PDF Exercício 8",
+    question: "Assinale a alternativa que corresponda somente a fatos jurídicos em sentido estrito ordinários:",
+    options: [
+      "inundação, morte, maioridade.",
+      "morte, terremoto, enchente.",
+      "maioridade, morte, nascimento.",
+      "nascimento, decurso de tempo, terremoto.",
+      "terremoto, tempestade, inundação."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "Fatos naturais ordinários são fatos previsíveis e habituais no desenvolvimento ecológico ou humano (nascimento, morte, maioridade, decurso do tempo). Já catástrofes como inundação, terremoto e enchente constituem fatos naturais extraordinários."
+  },
+  {
+    id: 5,
+    topicId: 1,
+    topicName: "Fatos Jurídicos & Representação",
+    source: "PDF Exercício 14",
+    question: "Assinale a alternativa correta sobre o instituto da representação:",
+    options: [
+      "O ordenamento jurídico brasileiro veda a realização de negócio jurídico realizado pelo representante consigo mesmo.",
+      "O substabelecimento da representação não é admitido em hipótese alguma.",
+      "O negócio jurídico celebrado pelo representante em conflito de interesses com o representado pode ser anulado.",
+      "O representante arca com os custos do negócio que realiza em nome do representado, quando a representação é convencional.",
+      "Todo representante deve ter procuração."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "Conforme dispõe expressamente o art. 119 do Código Civil, o negócio jurídico celebrado pelo representante em conflito de interesses com o representado é anulável se este conflito era ou devia ser de conhecimento do terceiro com quem negociou."
+  },
+
+  // --- PDF 1: NEGÓCIO JURÍDICO & DECLARAÇÃO DE VONTADE ---
+  {
+    id: 6,
+    topicId: 2,
+    topicName: "Negócio Jurídico & Declaração de Vontade",
+    source: "PDF(1) Exercício 2",
+    question: "Assinale a alternativa incorreta no tocante ao negócio jurídico:",
+    options: [
+      "Os negócios jurídicos podem ser unilaterais na formação.",
+      "Os negócios jurídicos podem ser unilaterais nos efeitos.",
+      "Os negócios jurídicos são espécie de fatos humanos.",
+      "Na sua formação, os negócios jurídicos reclamam sempre a manifestação de duas vontades.",
+      "Os negócios jurídicos unilaterais podem ser solenes ou não solenes."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "Os negócios jurídicos unilaterais (como o testamento, a promessa de recompensa e a instituição de fundação) necessitam apenas de uma única declaração de vontade para se aperfeiçoarem, refutando a obrigatoriedade absoluta de 'duas vontades' na formação de todo negócio."
+  },
+  {
+    id: 7,
+    topicId: 2,
+    topicName: "Negócio Jurídico & Declaração de Vontade",
+    source: "PDF(1) Exercício 4",
+    question: "Quanto à forma dos negócios, assinale a alternativa correta:",
+    options: [
+      "O negócio jurídico pode ser não solene.",
+      "A liberdade de forma é regra geral nos negócios jurídicos.",
+      "Se o negócio jurídico exigir forma solene, a sua não observância é causa de nulidade absoluta.",
+      "Venda e compra de imóveis é solene.",
+      "Todas as alternativas estão corretas."
+    ],
+    correctIndex: 4, // Alternativa E
+    explanation: "A liberdade de forma é regra (art. 107, CC), mas a lei pode determinar forma solene (escritura pública na venda de imóveis acima de 30 salários mínimos - art. 108), cuja inobservância resulta em nulidade absoluta (art. 166, IV, CC)."
+  },
+  {
+    id: 8,
+    topicId: 2,
+    topicName: "Negócio Jurídico & Declaração de Vontade",
+    source: "PDF(1) Exercício 7",
+    question: "Marcela e Marina realizaram determinado negócio jurídico em que a declaração de vontade emitida por Marina era diversa de sua real intenção. Essa situação tornará inválido o negócio jurídico, se dela possuir conhecimento a destinatária Marcela. Qual o nome do instituto jurídico em questão?",
+    options: [
+      "Erro.",
+      "Dolo.",
+      "Reserva Mental.",
+      "Lesão.",
+      "Fraude contra credores."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "A hipótese descreve o conceito de Reserva Mental. Conforme o art. 110 do Código Civil, a declaração de vontade subsiste mesmo que haja divergência íntima do declarante, a menos que o destinatário soubesse do ardil, hipótese na qual o negócio é inválido/inexistente."
+  },
+  {
+    id: 9,
+    topicId: 2,
+    topicName: "Negócio Jurídico & Declaração de Vontade",
+    source: "PDF(1) Exercício 13",
+    question: "Na interpretação dos negócios jurídicos, é incorreto afirmar que:",
+    options: [
+      "Nos contratos de relações de consumo, a interpretação deve ser favorável ao consumidor.",
+      "Vale mais a intenção manifestada no contrato, não o pensamento íntimo do contratante.",
+      "Aplicam-se os princípios da boa-fé e os usos do lugar de sua celebração.",
+      "É mais importante o sentido literal da linguagem que a intenção das partes.",
+      "Nos contratos com palavras que admitem dois sentidos, deve-se preferir o que mais convier a sua natureza."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "Nos termos do art. 112 do Código Civil, nas declarações de vontade se atenderá mais à intenção nelas consubstanciada do que ao sentido literal da linguagem. Portanto, o sentido literal não é superior à intenção das partes."
+  },
+
+  // --- PDF 2: DEFEITOS DOS NEGÓCIOS JURÍDICOS - PARTE I ---
+  {
+    id: 10,
+    topicId: 3,
+    topicName: "Defeitos dos Negócios Jurídicos I",
+    source: "PDF(2) Exercício 1",
+    question: "Quanto aos vícios de consentimento, assinale a alternativa incorreta:",
+    options: [
+      "Os vícios de consentimento provocam uma manifestação da vontade não correspondente ao íntimo e verdadeiro querer do indivíduo que a manifestou.",
+      "Há discrepância entre a vontade manifestada e a real intenção.",
+      "Os vícios de consentimento provocam a nulidade absoluta do negócio jurídico.",
+      "Os vícios de consentimento provocam a nulidade relativa dos negócios jurídicos.",
+      "O erro é um dos vícios do consentimento."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "Os defeitos que consubstanciam vícios de consentimento (erro, dolo, coação, estado de perigo e lesão) geram a nulidade relativa (anulabilidade) do negócio jurídico, nos termos do art. 171, II, do Código Civil, e não nulidade absoluta."
+  },
+  {
+    id: 11,
+    topicId: 3,
+    topicName: "Defeitos dos Negócios Jurídicos I",
+    source: "PDF(2) Exercício 3",
+    question: "Quanto ao erro substancial, assinale a alternativa correta:",
+    options: [
+      "Todo erro pode levar à anulação do ato ou negócio jurídico.",
+      "O erro relacionado a alguma circunstância acessória do objeto é capaz de viciar o negócio jurídico.",
+      "O erro substancial pode recair sobre uma das qualidades essenciais de uma pessoa.",
+      "O erro substancial deve recair sobre todo o objeto do negócio jurídico e não pode incidir sobre apenas uma de suas qualidades essenciais.",
+      "O erro torna nulo o negócio jurídico."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "O art. 139, II do Código Civil, estipula que o erro é substancial e apto a autorizar a anulação do negócio quando se refere à identidade ou à qualidade essencial da pessoa a quem se dirija a declaração de vontade, desde que tenha influído nesta de modo determinante."
+  },
+  {
+    id: 12,
+    topicId: 3,
+    topicName: "Defeitos dos Negócios Jurídicos I",
+    source: "PDF(2) Exercício 10",
+    question: "Considere as proposições abaixo sobre dolo:\n\nI. O dolo do representante legal só obriga o representado a responder civilmente até a importância do proveito que teve.\nII. Diante de dolo do representante convencional, o representado responde solidariamente com o representante.\nIII. Em caso de dolo bilateral, nenhuma das partes pode alegar o dolo da outra para anular o ato ou reclamar indenização.\n\nAssinale a alternativa correta:",
+    options: [
+      "Somente I e II são corretas.",
+      "Somente II e III são corretas.",
+      "Somente I e III são corretas.",
+      "Nenhuma das proposições é correta.",
+      "Todas as proposições são corretas."
+    ],
+    correctIndex: 4, // Alternativa E
+    explanation: "Todas as assertivas reproduzem de forma exata as normas do Código Civil (arts. 149 e 150): o representado legal responde até o limite do proveito; o representante convencional responde solidariamente; e o dolo recíproco ou bilateral obsta a alegação de anulabilidade."
+  },
+  {
+    id: 13,
+    topicId: 3,
+    topicName: "Defeitos dos Negócios Jurídicos I",
+    source: "PDF(2) Exercício 13",
+    question: "Sobre os efeitos do temor reverencial no negócio jurídico, assinale a alternativa correta:",
+    options: [
+      "Torna anulável o negócio jurídico por coação.",
+      "Causa a nulidade absoluta do negócio jurídico.",
+      "Torna anulável o negócio jurídico por erro.",
+      "Não acarreta anulação do negócio jurídico, porque não gera, em regra, a coação.",
+      "Nenhuma das anteriores."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "Conforme o art. 153 do Código Civil, não se equiparam a vícios de coação a ameaça do exercício normal de um direito legal e tampouco o mero temor reverencial (o respeito e receio de descontentar figuras paternas, religiosas ou hierárquicas)."
+  },
+
+  // --- PDF 3: DEFEITOS DOS NEGÓCIOS JURÍDICOS - PARTE II ---
+  {
+    id: 14,
+    topicId: 4,
+    topicName: "Defeitos dos Negócios Jurídicos II",
+    source: "PDF(3) Exercício 1",
+    question: "Considere as afirmativas abaixo sobre o estado de perigo:\n\nI. Configura-se estado de perigo quando alguém, premido pela necessidade de salvar-se, ou salvar pessoa de sua família, de grave dano conhecido pela outra parte, assume obrigação excessivamente onerosa.\nII. Em se tratando de pessoa não pertencente à família do declarante, o juiz decidirá se ocorreu vício de estado de perigo, segundo as circunstâncias.\nIII. O negócio jurídico efetivado em estado de perigo pode ser anulado no prazo decadencial de 2 anos, a contar do dia em que se realizou.",
+    options: [
+      "Somente I e II são corretas.",
+      "Somente I e III são corretas.",
+      "Somente II e III são corretas.",
+      "Todas são corretas.",
+      "Todas são incorretas."
+    ],
+    correctIndex: 0, // Alternativa A
+    explanation: "As proposições I e II estão corretas e reproduzem o art. 156 do Código Civil. A proposição III está incorreta porque o prazo decadencial para pleitear a anulação do negócio por vício de consentimento é de 4 anos (art. 178, II, CC) e não de 2 anos."
+  },
+  {
+    id: 15,
+    topicId: 4,
+    topicName: "Defeitos dos Negócios Jurídicos II",
+    source: "PDF(3) Exercício 7",
+    question: "Para anular um negócio jurídico firmado em fraude contra credores, o credor prejudicado deverá provar em juízo:",
+    options: [
+      "consilium fraudis e eventus damni.",
+      "apenas o conluio entre o devedor e a pessoa com quem ele contratou.",
+      "apenas o prejuízo por ele experimentado.",
+      "apenas a intenção dolosa de insolvência do devedor.",
+      "Nenhuma das alternativas anteriores está correta."
+    ],
+    correctIndex: 0, // Alternativa A
+    explanation: "O credor lesado deve demonstrar a conjunção do pressuposto objetivo — o dano ou estado de insolvência causado pela diminuição do patrimônio (eventus damni) — e do pressuposto subjetivo — o conluio malicioso ou ciência da fraude pelas partes do negócio oneroso (consilium fraudis)."
+  },
+  {
+    id: 16,
+    topicId: 4,
+    topicName: "Defeitos dos Negócios Jurídicos II",
+    source: "PDF(3) Exercício 10",
+    question: "Na simulação absoluta, é correto afirmar que:",
+    options: [
+      "É nulo o negócio jurídico simulado, mas subsistirá o que se dissimulou, se válido for na substância e na forma.",
+      "É nulo absolutamente o negócio jurídico.",
+      "Os efeitos do negócio são idênticos aos do negócio jurídico com simulação relativa.",
+      "As partes são punidas com a validade do negócio, como no dolo recíproco.",
+      "O negócio jurídico somente será nulo se prejudicar o interesse particular."
+    ],
+    correctIndex: 1, // Alternativa B
+    explanation: "No atual Código Civil de 2002 (art. 167), a simulação absoluta é classificada como vício social que acarreta a nulidade absoluta imediata do negócio simulado (ato inteiramente oco ou inexistente sob o manto jurídico)."
+  },
+  {
+    id: 17,
+    topicId: 4,
+    topicName: "Defeitos dos Negócios Jurídicos II",
+    source: "PDF(3) Exercício 14",
+    question: "A doação a cúmplice de adultério é anulável por lei. Caso o doador simule uma venda fictícia através de pessoa interposta para contornar essa vedação legal, trata-se de caso de:",
+    options: [
+      "erro substancial.",
+      "fraude contra credores.",
+      "dolo recíproco.",
+      "simulação relativa.",
+      "simulação absoluta."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "Representa hipótese de simulação relativa (ou dissimulação). O negócio aparente e formal é a compra e venda fictícia, mas a verdadeira vontade oculta (negócio dissimulado) é uma doação proibida à cúmplice, regulada pelo art. 550 do Código Civil."
+  },
+
+  // --- PDF 4: ELEMENTOS ACIDENTAIS (CONDIÇÃO, TERMO, ENCARGO) ---
+  {
+    id: 18,
+    topicId: 5,
+    topicName: "Elementos Acidentais do Negócio",
+    source: "PDF(4) Exercício 1",
+    question: "Assinale a alternativa correta em relação aos elementos acidentais do negócio jurídico:",
+    options: [
+      "O implemento da condição suspensiva resolve a eficácia de um negócio jurídico.",
+      "As condições suspensivas tácitas são presumidas nos contratos bilaterais.",
+      "Com o implemento da condição resolutiva o direito se extingue.",
+      "A condição resolutiva é ilícita.",
+      "Todas as alternativas estão corretas."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "De acordo com o art. 127 do Código Civil, enquanto não verificada a condição resolutiva, o direito pode ser exercido livremente. Ocorrendo o implemento desta condição, extingue-se de pleno direito a eficácia do negócio e o direito nele amparado."
+  },
+  {
+    id: 19,
+    topicId: 5,
+    topicName: "Elementos Acidentais do Negócio",
+    source: "PDF(4) Exercício 5",
+    question: "Assinale a alternativa incorreta sobre as condições, termos ou encargos:",
+    options: [
+      "O encargo impõe gravame à aquisição e ao exercício de um direito.",
+      "O encargo é comum nos negócios jurídicos gratuitos.",
+      "O não cumprimento do encargo pode levar à revogação do negócio jurídico.",
+      "O encargo não impõe gravame ao exercício do direito.",
+      "O encargo que suspende a eficácia do negócio jurídico é tratado pela lei como condição suspensiva."
+    ],
+    correctIndex: 0, // Alternativa A
+    explanation: "Conforme dispõe o art. 136 do CC: 'O encargo não suspende a aquisição nem o exercício do direito', exceto se o instituidor tiver imposto o encargo expressamente como condição suspensiva. Por este motivo, a afirmativa A é incorreta."
+  },
+  {
+    id: 20,
+    topicId: 5,
+    topicName: "Elementos Acidentais do Negócio",
+    source: "PDF(4) Exercício 12",
+    question: "O encargo difere substancialmente da condição suspensiva porque:",
+    options: [
+      "O encargo não impede o exercício do direito por parte daquele que deva cumpri-lo.",
+      "O encargo suspende a eficácia do ato.",
+      "Somente a condição suspensiva diminui vantagens auferidas pelo beneficiário em negócios gratuitos.",
+      "O encargo ocorre somente em negócios originariamente onerosos.",
+      "Todas as anteriores são corretas."
+    ],
+    correctIndex: 0, // Alternativa A
+    explanation: "A condição suspensiva impede a aquisição e o exercício do direito até a materialização do evento futuro e incerto. O encargo (modo), ao contrário, não obsta que o beneficiário adquira e exerça o direito de imediato (art. 136, CC)."
+  },
+
+  // --- PDF 5: VALIDADE, NULIDADES E PROVAS ---
+  {
+    id: 21,
+    topicId: 6,
+    topicName: "Validade, Nulidades & Provas",
+    source: "PDF(5) Exercício 2",
+    question: "Com relação às espécies de nulidades e seus efeitos, assinale a alternativa correta:",
+    options: [
+      "A sentença decorrente de ação de nulidade absoluta é declaratória.",
+      "A sentença decorrente de ação de nulidade relativa é constitutiva.",
+      "Os efeitos da sentença declaratória são ex tunc e os da constitutiva são ex nunc.",
+      "A nulidade relativa permite a ratificação do ato.",
+      "Todas as alternativas estão corretas."
+    ],
+    correctIndex: 4, // Alternativa E
+    explanation: "Todas as proposições estão certas. A nulidade absoluta gera efeitos retroativos (ex tunc) e é mero ato declaratório. A anulação relativa produz efeitos a partir da decisão (ex nunc) e admite confirmação/ratificação sanadora (CC, art. 172)."
+  },
+  {
+    id: 22,
+    topicId: 6,
+    topicName: "Validade, Nulidades & Provas",
+    source: "PDF(5) Exercício 5",
+    question: "Assinale a alternativa que descreve corretamente a relação de invalidade de obrigações conectadas:",
+    options: [
+      "A nulidade da obrigação principal não implica na nulidade da obrigação acessória.",
+      "A nulidade da obrigação principal implica na nulidade da obrigação acessória.",
+      "A nulidade da obrigação acessória implica na nulidade da obrigação principal.",
+      "A nulidade da obrigação principal e da acessória são interdependentes.",
+      "Nenhuma das anteriores."
+    ],
+    correctIndex: 1, // Alternativa B
+    explanation: "Aplica-se o princípio da gravitação jurídica (o acessório segue a sorte do principal). O art. 184 do CC prevê que a invalidade da obrigação principal induz, necessariamente, a invalidade das obrigações acessórias (fiança, hipoteca, cláusula penal)."
+  },
+  {
+    id: 23,
+    topicId: 6,
+    topicName: "Validade, Nulidades & Provas",
+    source: "PDF(5) Exercício 10",
+    question: "De acordo com as limitações à prova testemunhal fixadas no Código Civil, assinale a alternativa incorreta:",
+    options: [
+      "As testemunhas podem ser instrumentárias ou judiciárias.",
+      "Os menores de dezesseis anos não podem ser admitidos como testemunhas.",
+      "Os irmãos de qualquer uma das partes litigantes não podem ser admitidos como testemunhas.",
+      "Há pessoas que não podem ser testemunhas por causa de compromisso profissional, de guardar sigilo.",
+      "Tios e sobrinhos podem ser admitidos como testemunhas."
+    ],
+    correctIndex: 4, // Alternativa E
+    explanation: "Parentes em linha colateral até o terceiro grau (o que inclui de forma expressa tios e sobrinhos) são impedidos de depor como testemunha segundo dita expressamente o art. 228, inciso V, do Código Civil."
+  },
+
+  // --- PDF 6: ATOS ILÍCITOS & RESPONSABILIDADE CIVIL ---
+  {
+    id: 24,
+    topicId: 7,
+    topicName: "Atos Ilícitos & Responsabilidade Civil",
+    source: "PDF(6) Exercício 2",
+    question: "Selecione as condutas descritas pela legislação que não constituem ato ilícito civil:",
+    options: [
+      "Os praticados no exercício regular de um direito reconhecido.",
+      "A destruição da coisa alheia a fim de remover perigo iminente.",
+      "Os praticados em legítima defesa.",
+      "Os que decorrem do estrito cumprimento do dever legal.",
+      "Todas as alternativas estão corretas."
+    ],
+    correctIndex: 4, // Alternativa E
+    explanation: "Todas constituem hipóteses de excludentes de ilicitude civil taxadas nos termos do art. 188 do Código Civil."
+  },
+  {
+    id: 25,
+    topicId: 7,
+    topicName: "Atos Ilícitos & Responsabilidade Civil",
+    source: "PDF(6) Exercício 11",
+    question: "No tocante ao abuso de direito (CC, art. 187), assinale a alternativa correta:",
+    options: [
+      "O abuso de direito depende de culpa do autor do dano.",
+      "O abuso de direito depende de dolo do autor do dano.",
+      "O abuso de direito não gera responsabilidade civil.",
+      "O exercício de um direito deve ser razoável.",
+      "O abuso de direito acarreta responsabilidade civil do autor do dano independentemente de culpa."
+    ],
+    correctIndex: 4, // Alternativa E
+    explanation: "O abuso de direito constitui ato ilícito objetivo. Sua caracterização não requer a verificação de culpa ou dolo em sentido estrito, mas apenas a constatação objetiva de que o agente excedeu manifestamente os limites sociais, econômicos ou éticos do direito."
+  },
+  {
+    id: 26,
+    topicId: 7,
+    topicName: "Atos Ilícitos & Responsabilidade Civil",
+    source: "PDF(6) Exercício 15",
+    question: "Aquele que causa dano material a terceiro sob o amparo de estado de necessidade legítimo:",
+    options: [
+      "não fica obrigado a reparar.",
+      "pode responder somente no âmbito penal.",
+      "deve reparar o dano causado, pois fica caracterizada a responsabilidade civil.",
+      "age dolosamente.",
+      "nenhuma das anteriores."
+    ],
+    correctIndex: 2, // Alternativa C
+    explanation: "Ainda que o estado de necessidade exclua a ilicitude do ato (art. 188, II), o autor do dano deverá reparar o prejuízo do lesado se este não foi causador da situação de perigo (art. 929, CC), cabendo ação regressiva contra o verdadeiro culpado (art. 930, CC)."
+  },
+
+  // --- PDF 7: PRESCRIÇÃO E DECADÊNCIA ---
+  {
+    id: 27,
+    topicId: 8,
+    topicName: "Prescrição & Decadência",
+    source: "PDF(7) Exercício 1",
+    question: "Assinale a alternativa correta em relação às regras de prescrição civil:",
+    options: [
+      "Os prazos prescricionais podem ser alterados pela vontade das partes.",
+      "A prescrição pode ser renunciada por quem lhe aproveita, desde que tenha sido consumada.",
+      "Os bens confiados à guarda de outrem não poderão ser reclamados no caso de sua não devolução.",
+      "A pretensão de se exigir em juízo um direito é admissível em qualquer situação.",
+      "Nenhuma das anteriores."
+    ],
+    correctIndex: 1, // Alternativa B
+    explanation: "Conforme preceitua o art. 191 do CC, a renúncia da prescrição pode ser manifestada de forma expressa ou tácita, contanto que seja realizada após a sua consumação e não cause prejuízos a terceiros. O art. 192 veda a pactuação de prazos diversos pelas partes."
+  },
+  {
+    id: 28,
+    topicId: 8,
+    topicName: "Prescrição & Decadência",
+    source: "PDF(7) Exercício 3",
+    question: "Quanto à pretensão da reparação civil decorrente de ato ilícito extracontratual, o prazo prescricional é de:",
+    options: [
+      "20 anos a partir do fato que acarretou prejuízo ou dano.",
+      "03 anos a partir do fato que acarretou prejuízo ou dano.",
+      "10 anos a partir do fato que acarretou prejuízo ou dano.",
+      "05 anos a partir do fato que acarretou prejuízo ou dano.",
+      "um ano a partir do fato que acarretou o prejuízo ou o dano."
+    ],
+    correctIndex: 1, // Alternativa B
+    explanation: "Nos termos do art. 206, parágrafo 3º, inciso V, do Código Civil de 2002, a pretensão de reparação civil prescreve em 3 (três) anos."
+  },
+  {
+    id: 29,
+    topicId: 8,
+    topicName: "Prescrição & Decadência",
+    source: "PDF(7) Exercício 14",
+    question: "Assinale a alternativa correta em relação aos prazos decadenciais civis:",
+    options: [
+      "podem ser interrompidos pelas mesmas causas de interrupção dos prazos prescricionais.",
+      "podem ser suspensos pelas causas de suspensão dos prazos prescricionais.",
+      "são de 10 anos.",
+      "não correm contra o absolutamente incapaz.",
+      "são de 20 anos na regra geral."
+    ],
+    correctIndex: 3, // Alternativa D
+    explanation: "Por imposição do art. 208 do Código Civil, aplica-se à decadência a regra da prescrição do art. 198, I, estabelecendo que a decadência legal também não corre contra os absolutamente incapazes (menores de 16 anos)."
+  }
+];
+
+const TOPICS = [
+  { id: 'all', name: "Simulado Geral", desc: "Questões aleatórias de todos os módulos com cronômetro." },
+  { id: 1, name: "Fatos Jurídicos & Representação", desc: "Conceito de fato jurídico, ato stricto sensu, atos lícitos e representação legal/convencional." },
+  { id: 2, name: "Negócio Jurídico & Declaração de Vontade", desc: "Autonomia privada, negócios unilaterais/bilaterais, silêncio e reserva mental." },
+  { id: 3, name: "Defeitos do Negócio Jurídico I", desc: "Teoria do erro, dolo, coação e temor reverencial." },
+  { id: 4, name: "Defeitos do Negócio Jurídico II", desc: "Estado de perigo, lesão contratual, simulação absoluta/relativa e fraude pauliana." },
+  { id: 5, name: "Elementos Acidentais", desc: "Condição (suspensiva/resolutiva), termo inicial/final e encargo (modo)." },
+  { id: 6, name: "Validade, Nulidades & Provas", desc: "Nulidade absoluta, anulabilidade, princípios de obrigações e provas admitidas." },
+  { id: 7, name: "Atos Ilícitos & Responsabilidade Civil", desc: "Abuso de direito, excludentes de ilicitude e indenizações em estado de necessidade." },
+  { id: 8, name: "Prescrição & Decadência", desc: "Prazos, causas impeditivas, suspensivas, interruptivas e renúncia de prescrição." }
+];
+
+export default function App() {
+  const [currentView, setCurrentView] = useState('home'); // 'home' | 'practice' | 'dashboard'
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [studyMode, setStudyMode] = useState('treino'); // 'treino' | 'simulado'
+  
+  // Quiz State
+  const [questions, setQuestions] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedAnswers, setSelectedAnswers] = useState({}); // { questionIndex: optionIndex }
+  const [answerSubmitted, setAnswerSubmitted] = useState(false);
+  const [bookmarks, setBookmarks] = useState([]);
+  
+  // Stats
+  const [statsHistory, setStatsHistory] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  
+  // Timer State for Simulado
+  const [timer, setTimer] = useState(0);
+  const [timerActive, setTimerActive] = useState(false);
+
+  // Load stats history on mount
+  useEffect(() => {
+    try {
+      const savedHistory = JSON.parse(localStorage.getItem('unip_simulado_history') || '[]');
+      const savedBookmarks = JSON.parse(localStorage.getItem('unip_simulado_bookmarks') || '[]');
+      setStatsHistory(savedHistory);
+      setBookmarks(savedBookmarks);
+    } catch (e) {
+      // Ignored
+    }
+  }, []);
+
+  // Save history helper
+  const saveHistory = (newAttempt) => {
+    const updated = [newAttempt, ...statsHistory].slice(0, 50); // limit to 50 entries
+    setStatsHistory(updated);
+    try {
+      localStorage.setItem('unip_simulado_history', JSON.stringify(updated));
+    } catch (e) {}
+  };
+
+  // Toggle bookmark helper
+  const toggleBookmark = (id) => {
+    let updated;
+    if (bookmarks.includes(id)) {
+      updated = bookmarks.filter(bId => bId !== id);
+    } else {
+      updated = [...bookmarks, id];
+    }
+    setBookmarks(updated);
+    try {
+      localStorage.setItem('unip_simulado_bookmarks', JSON.stringify(updated));
+    } catch (e) {}
+  };
+
+  // Timer loop
+  useEffect(() => {
+    let interval = null;
+    if (timerActive) {
+      interval = setInterval(() => {
+        setTimer((prev) => prev + 1);
+      }, 1000);
+    } else {
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [timerActive]);
+
+  // Start a new session
+  const startQuiz = (topicId, mode) => {
+    let filtered = [];
+    if (topicId === 'all') {
+      // Randomized geral: pick 15 random questions
+      filtered = [...QUESTIONS_DATABASE].sort(() => Math.random() - 0.5).slice(0, 15);
+    } else {
+      filtered = QUESTIONS_DATABASE.filter(q => q.topicId === topicId);
+    }
+
+    if (filtered.length === 0) return;
+
+    setQuestions(filtered);
+    setSelectedTopic(TOPICS.find(t => t.id === topicId));
+    setStudyMode(mode);
+    setCurrentIndex(0);
+    setSelectedAnswers({});
+    setAnswerSubmitted(false);
+    
+    if (mode === 'simulado') {
+      setTimer(0);
+      setTimerActive(true);
+    } else {
+      setTimerActive(false);
+    }
+    
+    setCurrentView('practice');
+  };
+
+  // Select an option
+  const handleSelectOption = (optionIndex) => {
+    if (studyMode === 'treino' && answerSubmitted) return; // cannot change in study mode after submission
+    setSelectedAnswers({
+      ...selectedAnswers,
+      [currentIndex]: optionIndex
+    });
+  };
+
+  // Submit Answer (Modo Treino) or Confirm (Next)
+  const handleNext = () => {
+    if (studyMode === 'treino' && !answerSubmitted) {
+      setAnswerSubmitted(true);
+      return;
+    }
+
+    if (currentIndex < questions.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+      setAnswerSubmitted(false);
+    } else {
+      // Finished Quiz!
+      finishQuiz();
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+      setAnswerSubmitted(studyMode === 'treino'); // If we go back, allow viewing response
+    }
+  };
+
+  const finishQuiz = () => {
+    setTimerActive(false);
+    
+    // Calculate Score
+    let correctCount = 0;
+    questions.forEach((q, idx) => {
+      if (selectedAnswers[idx] === q.correctIndex) {
+        correctCount++;
+      }
+    });
+
+    const newAttempt = {
+      date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      topicName: selectedTopic.name,
+      mode: studyMode === 'treino' ? 'Treino' : 'Simulado',
+      score: correctCount,
+      total: questions.length,
+      time: timer
+    };
+
+    saveHistory(newAttempt);
+    setCurrentView('results');
+  };
+
+  // Skip / Jump directly
+  const jumpToQuestion = (index) => {
+    setCurrentIndex(index);
+    setAnswerSubmitted(false);
+  };
+
+  // Statistics Computations
+  const getStats = () => {
+    if (statsHistory.length === 0) return { accuracy: 0, total: 0, byTopic: {} };
+    const total = statsHistory.reduce((sum, item) => sum + item.total, 0);
+    const correct = statsHistory.reduce((sum, item) => sum + item.score, 0);
+    return {
+      accuracy: total > 0 ? Math.round((correct / total) * 100) : 0,
+      totalAnswered: total,
+      totalCorrect: correct
+    };
+  };
+
+  const globalStats = getStats();
+
+  // Search filtered questions
+  const searchedQuestions = searchQuery.trim() !== '' 
+    ? QUESTIONS_DATABASE.filter(q => 
+        q.question.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        q.topicName.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : [];
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans transition-colors duration-300">
+      
+      {/* HEADER */}
+      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentView('home')}>
+            <div className="bg-amber-500/10 text-amber-500 p-2.5 rounded-xl border border-amber-500/20 shadow-lg shadow-amber-500/5">
+              {/* Scales of Justice Custom SVG Icon */}
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 16v1a2 2 0 0 1-3 1.73l-1.5-.86-1.5.86A2 2 0 0 1 7 17v-1" />
+                <path d="M12 6V3M12 3H9m3 0h3" />
+                <path d="M12 18v3" />
+                <path d="M5 10a7 7 0 0 1 14 0" />
+                <path d="M3 13h18" />
+                <circle cx="5" cy="13" r="2" />
+                <circle cx="19" cy="13" r="2" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-amber-400 via-amber-200 to-slate-100 bg-clip-text text-transparent">
+                SIMULADO DIREITO CIVIL
+              </h1>
+              <p className="text-xs text-slate-400 font-medium">Fatos &amp; Negócios Jurídicos — UNIP</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button 
+              onClick={() => setCurrentView('home')} 
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${currentView === 'home' ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20' : 'text-slate-300 hover:bg-slate-800/60'}`}
+            >
+              Início
+            </button>
+            <button 
+              onClick={() => setCurrentView('dashboard')} 
+              className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${currentView === 'dashboard' ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20' : 'text-slate-300 hover:bg-slate-800/60'}`}
+            >
+              Progresso
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* CORE WRAPPER */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:py-8 flex flex-col">
+
+        {/* 1. HOME VIEW */}
+        {currentView === 'home' && (
+          <div className="space-y-8 animate-fadeIn">
+            
+            {/* HERO INTRODUCTION banner */}
+            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-slate-800 to-slate-950 border border-slate-800 p-6 md:p-10 shadow-2xl">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500/5 rounded-full filter blur-3xl"></div>
+              <div className="max-w-2xl relative z-10 space-y-4">
+                <span className="bg-amber-500/10 text-amber-400 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-amber-500/20">
+                  Preparatório Exclusivo
+                </span>
+                <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                  Pratique com Confiança o <span className="text-amber-400">Código Civil</span>
+                </h2>
+                <p className="text-slate-300 leading-relaxed text-sm md:text-base">
+                  Estude todos os módulos acadêmicos da Universidade Paulista referentes aos **Fatos, Atos e Negócios Jurídicos**. Desenvolva seu raciocínio jurídico por meio de simulados objetivos com justificativas legais integradas.
+                </p>
+                
+                {/* QUICK ACTIONS & MODE SELECTOR */}
+                <div className="flex flex-wrap items-center gap-4 pt-3">
+                  <div className="bg-slate-900 border border-slate-800 rounded-xl p-1.5 flex gap-1">
+                    <button 
+                      onClick={() => setStudyMode('treino')}
+                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${studyMode === 'treino' ? 'bg-amber-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-slate-200'}`}
+                    >
+                      💡 MODO TREINO
+                    </button>
+                    <button 
+                      onClick={() => setStudyMode('simulado')}
+                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${studyMode === 'simulado' ? 'bg-amber-500 text-slate-950 shadow-md' : 'text-slate-400 hover:text-slate-200'}`}
+                    >
+                      ⏱️ MODO SIMULADO
+                    </button>
+                  </div>
+                  <button 
+                    onClick={() => startQuiz('all', studyMode)}
+                    className="bg-slate-100 hover:bg-slate-200 text-slate-950 font-extrabold text-xs px-5 py-3 rounded-xl transition-all shadow-md shadow-white/5 active:scale-95"
+                  >
+                    🚀 INICIAR SIMULADO GERAL
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* QUICK STATS */}
+            {statsHistory.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Aproveitamento Médio</p>
+                    <p className="text-3xl font-black text-white mt-1">{globalStats.accuracy}%</p>
+                  </div>
+                  <div className="bg-emerald-500/10 text-emerald-400 p-3 rounded-xl border border-emerald-500/20">
+                    📈
+                  </div>
+                </div>
+                <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Questões Respondidas</p>
+                    <p className="text-3xl font-black text-white mt-1">{globalStats.totalAnswered}</p>
+                  </div>
+                  <div className="bg-indigo-500/10 text-indigo-400 p-3 rounded-xl border border-indigo-500/20">
+                    📝
+                  </div>
+                </div>
+                <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Favoritos Salvos</p>
+                    <p className="text-3xl font-black text-white mt-1">{bookmarks.length}</p>
+                  </div>
+                  <div className="bg-amber-500/10 text-amber-400 p-3 rounded-xl border border-amber-500/20">
+                    ⭐️
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* SECTIONS GRID */}
+            <div className="space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xl font-bold text-white tracking-tight">Módulos de Estudo</h3>
+                  <p className="text-sm text-slate-400">Escolha uma categoria específica abaixo para treinar</p>
+                </div>
+                
+                {/* SEARCH INPUT */}
+                <div className="relative w-full md:w-80">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    🔍
+                  </span>
+                  <input 
+                    type="text" 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar questão por palavra..."
+                    className="w-full bg-slate-900 border border-slate-800 pl-10 pr-4 py-2.5 rounded-xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                  />
+                </div>
+              </div>
+
+              {/* SEARCH RESULTS IF SEARCHING */}
+              {searchQuery.trim() !== '' && (
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Resultados da Busca ({searchedQuestions.length})</p>
+                  {searchedQuestions.length === 0 ? (
+                    <p className="text-sm text-slate-500 py-4">Nenhuma questão encontrada para a busca.</p>
+                  ) : (
+                    <div className="divide-y divide-slate-800/80 max-h-96 overflow-y-auto">
+                      {searchedQuestions.map((q) => (
+                        <div 
+                          key={q.id} 
+                          className="py-3 hover:bg-slate-850/40 cursor-pointer flex items-start gap-3 text-left transition-colors"
+                          onClick={() => {
+                            // Find topic and play
+                            startQuiz(q.topicId, studyMode);
+                          }}
+                        >
+                          <span className="text-amber-500 mt-1">📌</span>
+                          <div>
+                            <p className="text-xs text-slate-400 font-bold">{q.topicName} — {q.source}</p>
+                            <p className="text-sm text-slate-200 line-clamp-2 mt-0.5">{q.question}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* MAIN CATEGORIES */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {TOPICS.map((topic, idx) => {
+                  const qCount = topic.id === 'all' ? 15 : QUESTIONS_DATABASE.filter(q => q.topicId === topic.id).length;
+                  return (
+                    <div 
+                      key={topic.id}
+                      className="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 hover:bg-slate-850/30 transition-all flex flex-col justify-between group shadow-lg"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-md ${topic.id === 'all' ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-800 text-slate-400'}`}>
+                            {topic.id === 'all' ? 'Aleatório' : `Módulo 0${topic.id}`}
+                          </span>
+                          <span className="text-xs text-slate-500 font-medium">{qCount} Questões</span>
+                        </div>
+                        <h4 className="font-extrabold text-white text-base group-hover:text-amber-400 transition-colors">
+                          {topic.name}
+                        </h4>
+                        <p className="text-xs text-slate-400 leading-relaxed">
+                          {topic.desc}
+                        </p>
+                      </div>
+
+                      <div className="pt-5 flex items-center justify-between border-t border-slate-800/50 mt-4">
+                        <button 
+                          onClick={() => startQuiz(topic.id, 'treino')}
+                          className="text-xs font-bold text-amber-500 hover:text-amber-400 transition-colors"
+                        >
+                          Treinar 💡
+                        </button>
+                        <button 
+                          onClick={() => startQuiz(topic.id, 'simulado')}
+                          className="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition-colors"
+                        >
+                          Simular ⏱️
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+            </div>
+
+          </div>
+        )}
+
+        {/* 2. PRACTICE / QUIZ MODE */}
+        {currentView === 'practice' && questions.length > 0 && (
+          <div className="max-w-4xl mx-auto w-full space-y-6 animate-fadeIn">
+            
+            {/* PROGRESS & HEADER ACTION PANEL */}
+            <div className="flex items-center justify-between gap-4 flex-wrap bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg">
+              <div className="flex items-center gap-3">
+                <button 
+                  onClick={() => {
+                    setTimerActive(false);
+                    setCurrentView('home');
+                  }} 
+                  className="bg-slate-800 hover:bg-slate-700 p-2 rounded-xl text-slate-300 transition-colors"
+                >
+                  ↩ Sair
+                </button>
+                <div>
+                  <span className="text-xs text-slate-500 font-semibold block uppercase tracking-wider">{selectedTopic?.name}</span>
+                  <span className="text-sm text-slate-200 font-bold">Questão {currentIndex + 1} de {questions.length}</span>
+                </div>
+              </div>
+
+              {/* TIMED INFO IF SIMULADO */}
+              {studyMode === 'simulado' && (
+                <div className="bg-rose-500/10 text-rose-400 border border-rose-500/20 px-4 py-2 rounded-xl flex items-center gap-2 font-mono text-sm font-black">
+                  ⏱️ {Math.floor(timer / 60).toString().padStart(2, '0')}:{(timer % 60).toString().padStart(2, '0')}
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => toggleBookmark(questions[currentIndex].id)}
+                  className={`p-2.5 rounded-xl border transition-all ${bookmarks.includes(questions[currentIndex].id) ? 'bg-amber-500/15 border-amber-500/30 text-amber-400' : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-200'}`}
+                  title="Salvar Questão"
+                >
+                  ⭐️
+                </button>
+              </div>
+            </div>
+
+            {/* PROGRESS BAR */}
+            <div className="w-full bg-slate-850 h-2 rounded-full overflow-hidden">
+              <div 
+                className="bg-gradient-to-r from-amber-500 to-amber-300 h-full transition-all duration-300"
+                style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
+              ></div>
+            </div>
+
+            {/* QUESTION DISPLAY PANEL */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 space-y-6 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-2 h-full bg-amber-500"></div>
+
+              {/* Legal Gavel indicator */}
+              <div className="flex items-center gap-2 text-slate-400 text-xs font-bold uppercase tracking-widest bg-slate-850/50 w-fit px-3 py-1 rounded-md">
+                ⚖️ {questions[currentIndex].source}
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-lg md:text-xl font-bold text-white leading-relaxed whitespace-pre-wrap">
+                  {questions[currentIndex].question}
+                </h3>
+              </div>
+
+              {/* OPTIONS CONTAINER */}
+              <div className="space-y-3 pt-4">
+                {questions[currentIndex].options.map((option, idx) => {
+                  const letter = String.fromCharCode(65 + idx); // A, B, C, D, E...
+                  const isSelected = selectedAnswers[currentIndex] === idx;
+                  const isCorrect = questions[currentIndex].correctIndex === idx;
+                  const showCorrection = studyMode === 'treino' && answerSubmitted;
+
+                  let optionStyle = "border-slate-800 bg-slate-950/40 text-slate-300 hover:border-slate-700 hover:bg-slate-800/20";
+                  
+                  if (isSelected) {
+                    optionStyle = "border-amber-500 bg-amber-500/5 text-amber-300";
+                  }
+
+                  if (showCorrection) {
+                    if (isCorrect) {
+                      optionStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-400";
+                    } else if (isSelected) {
+                      optionStyle = "border-rose-500 bg-rose-500/10 text-rose-400";
+                    } else {
+                      optionStyle = "border-slate-800 bg-slate-950/40 text-slate-550 opacity-60";
+                    }
+                  }
+
+                  return (
+                    <button 
+                      key={idx}
+                      onClick={() => handleSelectOption(idx)}
+                      className={`w-full p-4 rounded-xl border text-left text-sm md:text-base transition-all flex items-start gap-4 ${optionStyle} relative`}
+                    >
+                      <span className={`w-7 h-7 flex items-center justify-center rounded-lg text-xs font-bold ${isSelected ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'} shrink-0`}>
+                        {letter}
+                      </span>
+                      <span className="flex-1 mt-0.5 font-medium">{option}</span>
+                      
+                      {/* Check/Cross icons for Training Mode */}
+                      {showCorrection && isCorrect && (
+                        <span className="text-emerald-400 text-xl">✓</span>
+                      )}
+                      {showCorrection && isSelected && !isCorrect && (
+                        <span className="text-rose-400 text-xl">✗</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* FEEDBACK CONTAINER (Treino Mode only after Submit) */}
+              {studyMode === 'treino' && answerSubmitted && (
+                <div className="bg-slate-850/60 border border-slate-800 rounded-2xl p-5 mt-6 space-y-3 animate-slideDown">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">⚖️</span>
+                    <h4 className="font-extrabold text-sm text-white uppercase tracking-wider">Fundamentação Legal</h4>
+                  </div>
+                  <div className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">
+                    <p className="font-bold mb-1">
+                      Gabarito Correto: Alternativa {String.fromCharCode(65 + questions[currentIndex].correctIndex)}
+                    </p>
+                    <p>{questions[currentIndex].explanation}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ACTION FOOTER BAR */}
+            <div className="flex justify-between items-center pt-2">
+              <button 
+                onClick={handlePrev}
+                disabled={currentIndex === 0}
+                className="bg-slate-900 border border-slate-800 hover:bg-slate-850 text-slate-200 px-5 py-3 rounded-xl text-sm font-bold disabled:opacity-40 transition-all flex items-center gap-1.5"
+              >
+                ◀ Questão Anterior
+              </button>
+
+              {/* NAVIGATION DOTS AND INDICATORS FOR JUMPING */}
+              <div className="hidden md:flex items-center gap-1.5 max-w-xs overflow-x-auto py-2">
+                {questions.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => jumpToQuestion(idx)}
+                    className={`w-2.5 h-2.5 rounded-full transition-all ${idx === currentIndex ? 'bg-amber-500 w-6' : selectedAnswers[idx] !== undefined ? 'bg-slate-600' : 'bg-slate-800'}`}
+                  />
+                ))}
+              </div>
+
+              <button 
+                onClick={handleNext}
+                disabled={selectedAnswers[currentIndex] === undefined}
+                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-sm transition-all shadow-md shadow-amber-500/10 active:scale-95 flex items-center gap-1.5"
+              >
+                {studyMode === 'treino' && !answerSubmitted 
+                  ? "Verificar Resposta 🔍" 
+                  : currentIndex === questions.length - 1 
+                    ? "Finalizar Simulado 🏁" 
+                    : "Avançar Questão ▶"
+                }
+              </button>
+            </div>
+
+          </div>
+        )}
+
+        {/* 3. SIMULADO SCORE & RESULT VIEW */}
+        {currentView === 'results' && (
+          <div className="max-w-3xl mx-auto w-full space-y-8 animate-fadeIn text-center">
+            
+            {/* SCORE CARD */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden space-y-6">
+              <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600"></div>
+              
+              <div className="w-32 h-32 mx-auto bg-amber-500/10 rounded-full flex items-center justify-center border-4 border-amber-500/20 shadow-inner">
+                <span className="text-5xl">🏆</span>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-3xl font-black text-white tracking-tight">Simulado Concluído!</h2>
+                <p className="text-sm text-slate-400">Aqui está o balanço final da sua sessão</p>
+              </div>
+
+              {/* STATS BUBBLES */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-xl mx-auto pt-4">
+                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800">
+                  <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Aproveitamento</p>
+                  <p className="text-3xl font-black text-amber-400 mt-1">
+                    {Math.round((questions.filter((q, idx) => selectedAnswers[idx] === q.correctIndex).length / questions.length) * 100)}%
+                  </p>
+                </div>
+                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800">
+                  <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Acertos</p>
+                  <p className="text-3xl font-black text-emerald-400 mt-1">
+                    {questions.filter((q, idx) => selectedAnswers[idx] === q.correctIndex).length} / {questions.length}
+                  </p>
+                </div>
+                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800">
+                  <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Erros</p>
+                  <p className="text-3xl font-black text-rose-400 mt-1">
+                    {questions.filter((q, idx) => selectedAnswers[idx] !== q.correctIndex).length}
+                  </p>
+                </div>
+                <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800">
+                  <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Tempo</p>
+                  <p className="text-3xl font-black text-slate-300 mt-1 font-mono">
+                    {Math.floor(timer / 60).toString().padStart(2, '0')}:{(timer % 60).toString().padStart(2, '0')}
+                  </p>
+                </div>
+              </div>
+
+              {/* MOTIVATION TEXT */}
+              <div className="max-w-md mx-auto pt-2">
+                <p className="text-slate-300 text-sm leading-relaxed">
+                  Excelente empenho! O estudo contínuo do **Direito Civil** solidifica a base lógica da advocacia e dos concursos. Continue revisando os conceitos de Fatos e Negócios jurídicos.
+                </p>
+              </div>
+
+              <div className="pt-6 flex flex-wrap items-center justify-center gap-4">
+                <button 
+                  onClick={() => startQuiz(selectedTopic.id, studyMode)}
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-3 rounded-xl text-sm transition-all active:scale-95 shadow-md shadow-amber-500/10"
+                >
+                  🔄 Refazer Simulado
+                </button>
+                <button 
+                  onClick={() => setCurrentView('home')}
+                  className="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-3 rounded-xl text-sm transition-all"
+                >
+                  🏠 Voltar ao Menu
+                </button>
+              </div>
+            </div>
+
+            {/* DETAILED ANSWER REVIEW */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl text-left space-y-6">
+              <h3 className="text-lg font-bold text-white uppercase tracking-wider border-b border-slate-850 pb-4">
+                Revisão das Questões
+              </h3>
+
+              <div className="space-y-6 max-h-[600px] overflow-y-auto pr-2 divide-y divide-slate-850">
+                {questions.map((q, idx) => {
+                  const answeredIdx = selectedAnswers[idx];
+                  const isCorrect = answeredIdx === q.correctIndex;
+                  return (
+                    <div key={q.id} className="pt-6 space-y-3 first:pt-0">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <span className="text-xs text-slate-500 font-bold uppercase block tracking-widest">{q.topicName} — {q.source}</span>
+                          <h4 className="font-extrabold text-white text-base mt-1">
+                            Questão {idx + 1}: <span className="font-medium text-slate-300">{q.question}</span>
+                          </h4>
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-md text-xs font-black ${isCorrect ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
+                          {isCorrect ? '✓ ACERTO' : '✗ ERRO'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div className="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                          <p className="text-xs text-slate-500 font-bold uppercase tracking-wide">Sua resposta:</p>
+                          <p className={`font-semibold ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {answeredIdx !== undefined ? `Alternativa ${String.fromCharCode(65 + answeredIdx)}: ${q.options[answeredIdx]}` : "Não Respondida"}
+                          </p>
+                        </div>
+                        {!isCorrect && (
+                          <div className="bg-emerald-500/5 p-3.5 rounded-xl border border-emerald-500/10 space-y-1">
+                            <p className="text-xs text-emerald-500 font-bold uppercase tracking-wide">Alternativa Correta:</p>
+                            <p className="text-emerald-400 font-semibold">
+                              Alternativa {String.fromCharCode(65 + q.correctIndex)}: {q.options[q.correctIndex]}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Explanation */}
+                      <div className="bg-slate-850/50 p-4 rounded-xl text-sm text-slate-300 leading-relaxed whitespace-pre-wrap border border-slate-800">
+                        <p className="text-xs text-slate-400 font-bold uppercase mb-1">Fundamento Jurídico:</p>
+                        {q.explanation}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* 4. DASHBOARD & STATS PROGRESS VIEW */}
+        {currentView === 'dashboard' && (
+          <div className="max-w-4xl mx-auto w-full space-y-8 animate-fadeIn">
+            
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">Painel de Evolução Acadêmica</h2>
+                <p className="text-sm text-slate-400">Analise seu rendimento histórico de estudos</p>
+              </div>
+              <button 
+                onClick={() => {
+                  if (confirm("Deseja realmente limpar seu histórico de tentativas?")) {
+                    setStatsHistory([]);
+                    localStorage.removeItem('unip_simulado_history');
+                  }
+                }}
+                className="bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 text-xs font-bold px-4 py-2 rounded-xl transition-all"
+              >
+                🧹 Limpar Dados
+              </button>
+            </div>
+
+            {/* PERFORMANCE OVERVIEW GAUGE */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center flex flex-col justify-center items-center relative overflow-hidden shadow-xl">
+                <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2">Desempenho Geral</p>
+                <div className="relative w-36 h-36 flex items-center justify-center">
+                  <svg className="w-full h-full transform -rotate-95" viewBox="0 0 36 36">
+                    <path
+                      className="text-slate-800"
+                      strokeWidth="3"
+                      stroke="currentColor"
+                      fill="none"
+                      d="M18 2.0845
+                        a 15.9155 15.9155 0 0 1 0 31.831
+                        a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                    <path
+                      className="text-amber-500"
+                      strokeWidth="3.2"
+                      strokeDasharray={`${globalStats.accuracy}, 100`}
+                      strokeLinecap="round"
+                      stroke="currentColor"
+                      fill="none"
+                      d="M18 2.0845
+                        a 15.9155 15.9155 0 0 1 0 31.831
+                        a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                  </svg>
+                  <div className="absolute text-center">
+                    <p className="text-3xl font-black text-white">{globalStats.accuracy}%</p>
+                    <p className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">Taxa de acertos</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* BY TOPICS OVERVIEW LIST */}
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:col-span-2 space-y-4 shadow-xl">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-850 pb-2">Rendimento por Matéria</h3>
+                <div className="space-y-3 max-h-56 overflow-y-auto pr-1">
+                  {TOPICS.filter(t => t.id !== 'all').map((topic) => {
+                    // Calculate topic stats
+                    const topicAttempts = statsHistory.filter(h => h.topicName === topic.name);
+                    const totalQ = topicAttempts.reduce((sum, item) => sum + item.total, 0);
+                    const correctQ = topicAttempts.reduce((sum, item) => sum + item.score, 0);
+                    const acc = totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 0;
+
+                    return (
+                      <div key={topic.id} className="space-y-1">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-extrabold text-slate-300">{topic.name}</span>
+                          <span className="text-slate-400 font-bold">{acc}% ({correctQ}/{totalQ})</span>
+                        </div>
+                        <div className="w-full bg-slate-850 h-2 rounded-full overflow-hidden">
+                          <div 
+                            className="bg-amber-500 h-full rounded-full transition-all duration-300"
+                            style={{ width: `${totalQ > 0 ? acc : 0}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+            </div>
+
+            {/* ATTEMPTS LOG TABLE */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+              <h3 className="text-base font-bold text-white uppercase tracking-wider">Histórico de Sessões</h3>
+              
+              {statsHistory.length === 0 ? (
+                <p className="text-sm text-slate-500 py-6 text-center">Nenhum histórico disponível. Faça seu primeiro simulado!</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                        <th className="py-3 px-4">Data</th>
+                        <th className="py-3 px-4">Tópico / Categoria</th>
+                        <th className="py-3 px-4">Modo</th>
+                        <th className="py-3 px-4">Resultado</th>
+                        <th className="py-3 px-4">Tempo de Conclusão</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-850">
+                      {statsHistory.map((item, index) => {
+                        const acc = Math.round((item.score / item.total) * 100);
+                        return (
+                          <tr key={index} className="hover:bg-slate-850/20 transition-colors">
+                            <td className="py-3.5 px-4 font-medium text-slate-300 text-xs">{item.date}</td>
+                            <td className="py-3.5 px-4 font-bold text-white">{item.topicName}</td>
+                            <td className="py-3.5 px-4">
+                              <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${item.mode === 'Treino' ? 'bg-amber-500/10 text-amber-400' : 'bg-rose-500/10 text-rose-400'}`}>
+                                {item.mode}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className={`font-black ${acc >= 70 ? 'text-emerald-400' : acc >= 50 ? 'text-yellow-400' : 'text-rose-400'}`}>
+                                {item.score} / {item.total} ({acc}%)
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-xs text-slate-400">
+                              {Math.floor(item.time / 60).toString().padStart(2, '0')}:{(item.time % 60).toString().padStart(2, '0')}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* SAVED BOOKMARKS SECTION */}
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl space-y-4">
+              <h3 className="text-base font-bold text-white uppercase tracking-wider">Questões Favoritas ({bookmarks.length})</h3>
+              
+              {bookmarks.length === 0 ? (
+                <p className="text-sm text-slate-500 py-6 text-center">Nenhuma questão favoritada ainda. Use a estrela ⭐️ nas questões durante a prática.</p>
+              ) : (
+                <div className="space-y-4 divide-y divide-slate-850">
+                  {bookmarks.map((bookmarkId, idx) => {
+                    const q = QUESTIONS_DATABASE.find(item => item.id === bookmarkId);
+                    if (!q) return null;
+                    return (
+                      <div key={q.id} className="pt-4 first:pt-0 space-y-2">
+                        <div className="flex justify-between items-start gap-4 flex-wrap">
+                          <div>
+                            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">{q.topicName} — {q.source}</span>
+                            <p className="text-sm text-white font-bold leading-relaxed mt-0.5">{q.question}</p>
+                          </div>
+                          <button 
+                            onClick={() => toggleBookmark(q.id)}
+                            className="text-rose-400 text-xs font-bold hover:underline shrink-0"
+                          >
+                            Excluir 🗑️
+                          </button>
+                        </div>
+                        <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-850 text-xs text-slate-300 space-y-1 leading-relaxed">
+                          <p className="font-bold text-amber-500">Gabarito: Alternativa {String.fromCharCode(65 + q.correctIndex)}</p>
+                          <p>{q.explanation}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+          </div>
+        )}
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="border-t border-slate-800 bg-slate-950/80 backdrop-blur py-6 mt-12">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-center text-xs text-slate-500">
+          <div>
+            <p className="font-semibold text-slate-400">DisciplinaOnline — Sistemas de Conteúdo Online UNIP</p>
+            <p className="mt-0.5">Adaptado para simulações acadêmicas e revisões da OAB.</p>
+          </div>
+          <div className="flex gap-4">
+            <span className="hover:text-slate-300 cursor-pointer" onClick={() => setCurrentView('home')}>Página Inicial</span>
+            <span>•</span>
+            <span className="hover:text-slate-300 cursor-pointer" onClick={() => setCurrentView('dashboard')}>Dashboard de Evolução</span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  );
+}
